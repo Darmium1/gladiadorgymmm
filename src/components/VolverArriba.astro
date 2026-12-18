@@ -1,0 +1,20 @@
+---
+import Icono from './Icono.astro';
+---
+<!-- Centered on the WhatsApp button's axis (60px wide, 48px here → +6px) and stacked 12px above it. -->
+<button type="button" aria-label="Volver arriba" data-arriba
+  class="fixed right-[calc(max(1rem,env(safe-area-inset-right))+6px)] bottom-[calc(1rem+env(safe-area-inset-bottom)+72px)] z-50 grid size-12 place-items-center rounded-full bg-tinta text-blanco ring-2 ring-blanco invisible translate-y-2 opacity-0 transition-[opacity,translate,scale,visibility] duration-200 ease-out-fuerte focus-visible:ring-4 focus-visible:outline-tinta active:scale-[.97] motion-reduce:transition-none data-visible:visible data-visible:translate-y-0 data-visible:opacity-100 sm:right-[calc(max(1.5rem,env(safe-area-inset-right))+6px)] sm:bottom-[calc(1.5rem+env(safe-area-inset-bottom)+72px)]">
+  <Icono nombre="arriba" class="size-6" />
+</button>
+<script>
+  const boton = document.querySelector<HTMLButtonElement>('[data-arriba]')!;
+  const actualizar = () => boton.toggleAttribute('data-visible', scrollY > innerHeight);
+  addEventListener('scroll', actualizar, { passive: true });
+  actualizar();
+  boton.addEventListener('click', () => {
+    const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    scrollTo({ top: 0, behavior: quieto ? 'instant' : 'smooth' });
+    // Skip link is the page's first focusable element, so the next Tab starts from the top.
+    document.querySelector<HTMLElement>('a[href="#contenido"]')?.focus({ preventScroll: true });
+  });
+</script>

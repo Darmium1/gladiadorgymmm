@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import Aviso from '../components/Aviso.astro';
 import Pie from '../components/Pie.astro';
+import VolverArriba from '../components/VolverArriba.astro';
 import WhatsAppFlotante from '../components/WhatsAppFlotante.astro';
 import { getSite } from '../lib/content';
 // Same file the @fontsource CSS references, so Vite emits one hashed asset and the preload hits it.
@@ -64,6 +65,7 @@ const gym = {
     {aviso?.activo && <Aviso texto={aviso.texto} />}
     <slot />
     <Pie contacto={contacto} />
+    <VolverArriba />
     <aside aria-label="WhatsApp"><WhatsAppFlotante numero={contacto.whatsapp} /></aside>
     <script>import '../scripts/motion';</script>
   </body>

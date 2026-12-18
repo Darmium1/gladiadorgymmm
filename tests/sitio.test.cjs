@@ -121,6 +121,28 @@ for (const ancho of ANCHOS) {
     await ctx.close();
   });
 
+  test(`${ancho}px · volver arriba: oculto al cargar, aparece al bajar, sube y enfoca el inicio`, async () => {
+    for (const ruta of ['/', '/inscripcion']) {
+      // Low viewport: /inscripcion at 1440×900 is shorter than two screens, so it never passes the threshold.
+      const { ctx, page } = await abrir(ruta, ancho, { ctx: { viewport: { width: ancho, height: 600 } } });
+      const boton = page.getByRole('button', { name: 'Volver arriba' });
+      assert.equal(await boton.isVisible(), false, `oculto al cargar en ${ruta}`);
+      await page.evaluate(() => scrollTo(0, innerHeight * 1.5));
+      await page.waitForTimeout(300);
+      assert.ok(await boton.isVisible(), `visible al bajar en ${ruta}`);
+      const [a, w] = [await boton.boundingBox(), await page.locator('[data-wa-flotante]').boundingBox()];
+      assert.ok(a.width >= 44 && a.height >= 44, 'área táctil ≥ 44px');
+      assert.ok(a.y + a.height <= w.y, 'no se superpone con WhatsApp');
+      assert.ok(Math.abs(a.x + a.width / 2 - (w.x + w.width / 2)) < 1, 'alineado con WhatsApp');
+      await boton.click();
+      await page.waitForFunction(() => scrollY === 0);
+      assert.equal(await page.evaluate(() => document.activeElement.getAttribute('href')), '#contenido', 'foco al skip link');
+      await page.waitForTimeout(300);
+      assert.equal(await boton.isVisible(), false, `se oculta arriba en ${ruta}`);
+      await ctx.close();
+    }
+  });
+
   test(`${ancho}px · formulario de inscripción`, async () => {
     const { ctx, page } = await abrir('/inscripcion', ancho, { ctx: { permissions: ['clipboard-read', 'clipboard-write'] } });
     let destino = null;
