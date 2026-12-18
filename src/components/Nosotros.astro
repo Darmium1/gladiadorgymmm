@@ -1,0 +1,24 @@
+---
+import Foto from './Foto.astro';
+interface Props { equipo: { nombre: string; rol: string; bio: string; foto: string | null }[] }
+---
+<section id="nosotros" class="seccion bg-naranja" aria-labelledby="nosotros-titulo">
+  <div class="contenedor">
+    <div class="grid gap-8 lg:grid-cols-[3fr_2fr] lg:items-end">
+      <h2 id="nosotros-titulo" class="titular-seccion" data-reveal>Los que te corrigen la sentadilla también compiten.</h2>
+      <p class="max-w-[44ch] text-lg" data-reveal>
+        Hace más de cinco años que entrenamos en Posadas. Armamos el gym que queríamos para nosotros: barras de verdad, discos de sobra y lugar para moverse. Los profes y los dueños compiten en powerlifting, y esa experiencia la usamos para corregir tu técnica.
+      </p>
+    </div>
+    <ul class="mt-16 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-8 lg:grid-cols-4">
+      {Astro.props.equipo.map((p) => (
+        <li data-reveal>
+          <Foto src={p.foto} ratio="1/1" alt={`Retrato de ${p.nombre}`} sizes="(min-width: 64rem) 22vw, (min-width: 40rem) 45vw, 90vw" />
+          <h3 class="mt-4 text-xl font-semibold">{p.nombre}</h3>
+          <p class="font-medium">{p.rol}</p>
+          {p.bio && <p class="mt-2 text-tinta/85">{p.bio}</p>}
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

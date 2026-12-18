@@ -1,0 +1,15 @@
+---
+import { Image } from 'astro:assets';
+import { asset } from '../lib/content';
+// Shows the optimized photo, or a neutral placeholder with the final ratio until the real photo is uploaded in Keystatic.
+interface Props { src?: string | null; alt: string; ratio: '4/5' | '3/2' | '1/1'; sizes?: string; class?: string }
+const { src, alt, ratio, sizes = '(min-width: 64rem) 33vw, 90vw', class: clase = '' } = Astro.props;
+const img = asset(src);
+---
+{img ? (
+  <Image src={img} alt={alt} widths={[400, 800, 1200]} sizes={sizes} class:list={['w-full rounded-md object-cover', clase]} style={`aspect-ratio:${ratio}`} />
+) : (
+  <div class:list={['flex w-full items-end rounded-md bg-hueso p-4 text-sm leading-snug text-tinta/75', clase]} style={`aspect-ratio:${ratio}`} role="img" aria-label={alt}>
+    <span>[FOTO PENDIENTE: {alt} · {ratio.replace('/', ':')}]</span>
+  </div>
+)}

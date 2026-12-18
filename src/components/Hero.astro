@@ -1,0 +1,23 @@
+---
+import Cabecera from './Cabecera.astro';
+import Barra from './Barra.astro';
+import BotonWhatsApp from './BotonWhatsApp.astro';
+interface Props { whatsapp: string }
+---
+<section class="flex min-h-svh flex-col gap-[clamp(1rem,2vw,2rem)] overflow-hidden bg-naranja borde-x pt-5 sm:pt-8 lg:pt-12" aria-labelledby="hero-titulo">
+  <Cabecera inicio />
+  <h1 id="hero-titulo" class="titular mt-auto text-[clamp(3rem,18.5vw,8rem)] md:text-[clamp(3.2rem,min(9.6vw,18svh),14rem)]">
+    <span class="block overflow-hidden pb-[0.05em]"><span class="block" data-linea>Discos hay de sobra.</span></span>
+    <span class="block overflow-hidden pb-[0.05em] text-blanco"><span class="block" data-linea>Ganas, traé las tuyas.</span></span>
+  </h1>
+  <div class="grid items-end gap-x-8 gap-y-5 md:grid-cols-[minmax(0,38ch)_auto] md:justify-between">
+    <p class="text-[clamp(1.125rem,1.35vw,1.5rem)] leading-snug" data-hero-item>
+      Gimnasio con enfoque en powerlifting en Posadas. Profes que compiten, espacio de sobra y pase libre de lunes a viernes.
+    </p>
+    <div class="flex flex-wrap items-center gap-x-6 gap-y-3" data-hero-item>
+      <BotonWhatsApp numero={Astro.props.whatsapp} id="hero-cta" />
+      <a href="/inscripcion" class="link font-semibold">Inscribite online</a>
+    </div>
+  </div>
+  <div class="mx-[calc(var(--pad)*-1)]" data-barra><Barra /></div>
+</section>

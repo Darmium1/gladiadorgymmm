@@ -1,0 +1,35 @@
+---
+import BotonWhatsApp from './BotonWhatsApp.astro';
+import { pesos } from '../lib/content';
+interface Props {
+  clases: { nombre: string; profe: string; edades: string; horarios: readonly { dias: string; hora: string; precio: number | null }[]; descripcion: string; whatsapp: string }[];
+}
+const { clases } = Astro.props;
+---
+{clases.length > 0 && (
+  <section id="clases" class="seccion" aria-labelledby="clases-titulo">
+    <div class="contenedor">
+      <h2 id="clases-titulo" class="titular-seccion max-w-[12ch]" data-reveal>Clases</h2>
+      <ul class="mt-12 grid gap-6 lg:grid-cols-2">
+        {clases.map((c) => (
+          <li class="flex flex-col rounded-lg bg-blanco p-6 sm:p-10" data-reveal>
+            <h3 class="titular text-[clamp(2.2rem,5vw,3.5rem)]">{c.nombre}</h3>
+            {(c.profe || c.edades) && <p class="mt-2 font-semibold">{[c.profe, c.edades].filter(Boolean).join(' · ')}</p>}
+            {c.descripcion && <p class="mt-4 max-w-[46ch] text-tinta/80">{c.descripcion}</p>}
+            <ul class="mt-6 border-t-2 border-tinta">
+              {c.horarios.map((h) => (
+                <li class="grid grid-cols-[1fr_auto] items-baseline gap-x-4 border-b-2 border-tinta py-4">
+                  <span><strong class="block text-lg">{h.dias}</strong>{h.hora}</span>
+                  <span class="titular text-right text-3xl whitespace-nowrap tabular-nums">{h.precio ? <>{pesos(h.precio)}<span class="ml-1 font-sans text-base font-semibold tracking-normal">/mes</span></> : 'Consultar'}</span>
+                </li>
+              ))}
+            </ul>
+            <div class="mt-auto pt-8">
+              <BotonWhatsApp numero={c.whatsapp} label={c.profe ? `Consultar con ${c.profe}` : 'Consultar por WhatsApp'} texto={`¡Hola! Quiero info sobre ${c.nombre}.`} />
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}

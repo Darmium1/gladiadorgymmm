@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import PorQue from '../components/PorQue.astro';
+import Plan from '../components/Plan.astro';
+import Clases from '../components/Clases.astro';
+import Nosotros from '../components/Nosotros.astro';
+import Horarios from '../components/Horarios.astro';
+import Comunidad from '../components/Comunidad.astro';
+import Resenas from '../components/Resenas.astro';
+import Preguntas from '../components/Preguntas.astro';
+import Contacto from '../components/Contacto.astro';
+import { getSite, pesos } from '../lib/content';
+
+const s = await getSite();
+const c = s.contacto;
+---
+<Base title="Gladiador Gym · Powerlifting en Posadas" description={`Gimnasio con enfoque en powerlifting en ${c.direccion}. Pase libre de lunes a viernes, profes que compiten y discos de sobra.`}>
+  <main id="contenido">
+    <Hero whatsapp={c.whatsapp} />
+    <PorQue />
+    <Plan plan={s.plan} whatsapp={c.whatsapp} />
+    <Clases clases={s.clases} />
+    <Nosotros equipo={s.equipo} />
+    <Horarios horarios={s.horarios} whatsapp={c.whatsapp} />
+    <Comunidad actividades={s.comunidad} fotos={s.fotos} instagram={c.instagram} usuario={c.instagramUsuario} seguidores={c.seguidores} />
+    <Resenas resenas={s.resenas} mapa={c.mapa} />
+    <Preguntas faq={s.faq} precio={pesos(s.plan.precio ?? 0) + (s.plan.precioAConfirmar ? ' (a confirmar)' : '')} />
+    <Contacto contacto={c} />
+  </main>
+</Base>

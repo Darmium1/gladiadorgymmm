@@ -1,0 +1,17 @@
+---
+import Logo from '../assets/logo-provisorio.svg';
+interface Props { inicio?: boolean; actual?: string }
+const base = Astro.props.inicio ? '' : '/';
+const links = [['Plan', 'plan'], ['Clases', 'clases'], ['Horarios', 'horarios'], ['Preguntas', 'preguntas'], ['Contacto', 'contacto']];
+---
+<header class="flex items-center justify-between gap-4" data-hero-item>
+  <a href="/" class="marca flex items-center gap-2.5 text-[clamp(1.35rem,1rem+1vw,2rem)] no-underline" rel="home">
+    <Logo class="size-[1.5em] flex-none" aria-hidden="true" /> Gladiador
+  </a>
+  <nav aria-label="Principal" class="flex items-center gap-6 font-medium">
+    <ul class="hidden gap-6 lg:flex">
+      {links.map(([t, id]) => <li><a class="link inline-block py-2 decoration-1 hover:decoration-2" href={`${base}#${id}`}>{t}</a></li>)}
+    </ul>
+    <a href="/inscripcion" class="link inline-block py-2 font-semibold" aria-current={Astro.props.actual === '/inscripcion' ? 'page' : undefined}>Inscribite</a>
+  </nav>
+</header>

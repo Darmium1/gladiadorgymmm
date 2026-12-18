@@ -1,0 +1,37 @@
+---
+import Foto from './Foto.astro';
+import Icono from './Icono.astro';
+interface Props { actividades: { titulo: string; texto: string }[]; fotos: { alt: string; imagen: string | null }[]; instagram: string | null; usuario: string; seguidores: string }
+const { actividades, fotos, instagram, usuario, seguidores } = Astro.props;
+---
+<section id="comunidad" class="seccion overflow-hidden bg-tinta text-blanco" aria-labelledby="comunidad-titulo">
+  <div class="contenedor">
+    <div class="flex flex-wrap items-end justify-between gap-6">
+      <h2 id="comunidad-titulo" class="titular-seccion max-w-[12ch]" data-reveal>La gente hace el gym.</h2>
+      {instagram && (
+        <div class="max-w-[34ch]" data-reveal>
+          {seguidores && <p class="titular text-[clamp(2.5rem,6vw,4rem)] text-naranja">{seguidores} <span class="font-sans text-xl font-semibold tracking-normal text-blanco">nos siguen</span></p>}
+          <p class="mt-2 text-blanco/80">Los récords, los fails y los reels de humor están en Instagram.</p>
+          <a href={instagram} target="_blank" rel="noopener" class="btn-naranja mt-4" data-cta><Icono nombre="instagram" />{usuario}</a>
+        </div>
+      )}
+    </div>
+    {actividades.length > 0 && (
+      <ul class="mt-16 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
+        {actividades.map((a) => (
+          <li data-reveal>
+            <h3 class="titular text-[clamp(2rem,4vw,2.75rem)] text-naranja">{a.titulo}</h3>
+            <p class="mt-3 max-w-[40ch] text-blanco/80">{a.texto}</p>
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+  <ul class="contenedor mt-14 grid scroll-px-5 sm:scroll-px-8 snap-x snap-mandatory auto-cols-[72%] grid-flow-col gap-4 overflow-x-auto pb-2 sm:auto-cols-[40%] lg:grid-flow-row lg:grid-cols-5 lg:overflow-visible" aria-label="Fotos del gym" tabindex="0">
+    {fotos.map((f) => (
+      <li class="snap-start" data-reveal>
+        <Foto src={f.imagen} alt={f.alt} ratio="4/5" sizes="(min-width: 64rem) 18vw, 72vw" />
+      </li>
+    ))}
+  </ul>
+</section>

@@ -1,0 +1,55 @@
+---
+import BotonWhatsApp from './BotonWhatsApp.astro';
+interface Rango { desde: string; hasta: string }
+interface Props {
+  horarios: { dias: string; turnos: readonly Rango[]; cerrado: string; tranquilas: readonly (Rango & { nota: string })[] };
+  whatsapp: string;
+}
+const { horarios: h, whatsapp } = Astro.props;
+const min = (t: string) => { const [a, b] = t.split(':').map(Number); return a * 60 + b; };
+const corto = (t: string) => t.replace(/^0/, '').replace(':00', '');
+// Day strip spans from the first opening to the last closing.
+const inicio = Math.min(...h.turnos.map((t) => min(t.desde)));
+const fin = Math.max(...h.turnos.map((t) => min(t.hasta)));
+const pos = (r: Rango) => `left:${((min(r.desde) - inicio) / (fin - inicio)) * 100}%;width:${((min(r.hasta) - min(r.desde)) / (fin - inicio)) * 100}%`;
+const marcas = [...new Set(h.turnos.flatMap((t) => [t.desde, t.hasta]))];
+---
+<section id="horarios" class="seccion" aria-labelledby="horarios-titulo">
+  <div class="contenedor">
+    <h2 id="horarios-titulo" class="titular-seccion" data-reveal>Horarios</h2>
+    <div class="mt-12 grid gap-12 lg:grid-cols-[2fr_3fr] lg:gap-20">
+      <div data-reveal>
+        <p class="text-2xl font-semibold">{h.dias}</p>
+        <ul class="mt-2">
+          {h.turnos.map((t) => <li class="titular text-[clamp(3rem,8vw,5.5rem)] tabular-nums">{corto(t.desde)} a {corto(t.hasta)} h</li>)}
+        </ul>
+        <p class="mt-6 text-lg text-tinta/80">{h.cerrado}: cerrado.</p>
+      </div>
+      <div data-reveal>
+        <h3 class="text-2xl font-semibold">¿Cuándo hay menos gente?</h3>
+        <div class="relative mt-6 h-14 rounded-md bg-hueso" aria-hidden="true">
+          {h.turnos.map((t) => <span class="absolute inset-y-0 rounded-md bg-naranja" style={pos(t)} />)}
+          {h.tranquilas.map((t) => <span class="absolute inset-y-2 rounded bg-tinta" style={pos(t)} />)}
+        </div>
+        <div class="relative mt-2 h-6 text-sm tabular-nums text-tinta/75" aria-hidden="true">
+          {marcas.map((m) => <span class="absolute -translate-x-1/2 first:translate-x-0 last:-translate-x-full" style={`left:${((min(m) - inicio) / (fin - inicio)) * 100}%`}>{m}</span>)}
+        </div>
+        <ul class="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm" aria-hidden="true">
+          <li class="flex items-center gap-2"><span class="size-3 rounded-sm bg-naranja"></span>Abierto</li>
+          {h.tranquilas.length > 0 && <li class="flex items-center gap-2"><span class="size-3 rounded-sm bg-tinta"></span>Franja tranquila</li>}
+          <li class="flex items-center gap-2"><span class="size-3 rounded-sm bg-hueso"></span>Cerrado</li>
+        </ul>
+        {h.tranquilas.length > 0 ? (
+          <ul class="mt-8 grid gap-2 text-lg">
+            {h.tranquilas.map((t) => <li><strong>{t.desde} a {t.hasta}</strong>{t.nota && ` · ${t.nota}`}</li>)}
+          </ul>
+        ) : (
+          <div class="mt-8 rounded-md border-2 border-tinta p-5">
+            <p class="text-lg"><strong>Franjas tranquilas: a confirmar.</strong> Estamos midiendo en qué horarios hay menos gente. Mientras tanto, escribinos y te decimos cuál te conviene.</p>
+            <BotonWhatsApp numero={whatsapp} class="link mt-3 font-semibold" label="Preguntar el mejor horario" texto="¡Hola! ¿En qué horario hay menos gente?" />
+          </div>
+        )}
+      </div>
+    </div>
+  </div>
+</section>

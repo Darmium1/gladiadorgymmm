@@ -1,0 +1,70 @@
+---
+import '../styles/global.css';
+import Aviso from '../components/Aviso.astro';
+import Pie from '../components/Pie.astro';
+import WhatsAppFlotante from '../components/WhatsAppFlotante.astro';
+import { getSite } from '../lib/content';
+// Same file the @fontsource CSS references, so Vite emits one hashed asset and the preload hits it.
+import anybody from '@fontsource-variable/anybody/files/anybody-latin-standard-normal.woff2?url';
+
+interface Props { title: string; description: string }
+const { title, description } = Astro.props;
+const { aviso, contacto, horarios } = await getSite();
+const url = new URL(Astro.url.pathname.replace(/(index)?\.html$/, ''), Astro.site);
+const og = new URL('/og.png', Astro.site);
+const [calle, ...resto] = contacto.direccion.split(',').map((x) => x.trim());
+const gym = {
+  '@context': 'https://schema.org',
+  '@type': 'ExerciseGym',
+  name: 'Gladiador Gym',
+  url: new URL('/', Astro.site),
+  image: og,
+  telephone: `+${contacto.whatsapp}`,
+  address: { '@type': 'PostalAddress', streetAddress: calle, addressLocality: resto[0] ?? 'Posadas', addressRegion: resto[1] ?? 'Misiones', addressCountry: 'AR' },
+  // shortcut: días fijos lunes a viernes (el campo "días" de Keystatic es texto libre); cambiar acá si abren otros días.
+  openingHoursSpecification: horarios.turnos.map((t) => ({
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+    opens: t.desde,
+    closes: t.hasta,
+  })),
+  hasMap: contacto.mapa ?? undefined,
+  sameAs: contacto.instagram ? [contacto.instagram] : undefined,
+};
+---
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#FF5A1F" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Gladiador Gym" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={og} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Gladiador Gym: Discos hay de sobra. Ganas, traé las tuyas." />
+    <meta property="og:locale" content="es_AR" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href={url} />
+    <link rel="sitemap" href="/sitemap.xml" />
+    <link rel="preload" href={anybody} as="font" type="font/woff2" crossorigin />
+    <script type="application/ld+json" set:html={JSON.stringify(gym)} />
+    <!-- Hide animated elements before first paint only when motion is allowed (see global.css). -->
+    <script is:inline>{ const h = document.documentElement; h.classList.add('js'); if (matchMedia('(prefers-reduced-motion: no-preference)').matches) h.classList.add('motion'); }</script>
+  </head>
+  <body>
+    <a href="#contenido" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded focus:bg-tinta focus:px-4 focus:py-2 focus:text-blanco">Saltar al contenido</a>
+    {aviso?.activo && <Aviso texto={aviso.texto} />}
+    <slot />
+    <Pie contacto={contacto} />
+    <aside aria-label="WhatsApp"><WhatsAppFlotante numero={contacto.whatsapp} /></aside>
+    <script>import '../scripts/motion';</script>
+  </body>
+</html>

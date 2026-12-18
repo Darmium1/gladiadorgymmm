@@ -1,0 +1,10 @@
+nombre: Funcional Kids
+profe: Profe Lucero
+edades: 4 a 11 años
+horarios:
+  - dias: Lunes, miércoles y viernes
+    hora: 19 a 20 h
+    precio: null
+descripcion: Juegos, circuitos y movimientos naturales con peso corporal y elementos suaves.
+whatsapp: '5493764106447'
+orden: 2

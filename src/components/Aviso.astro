@@ -1,0 +1,6 @@
+---
+interface Props { texto?: string | null }
+---
+{Astro.props.texto && (
+  <p class="bg-tinta px-5 py-3 text-center font-semibold text-blanco" role="status">{Astro.props.texto}</p>
+)}

@@ -1,0 +1,150 @@
+---
+import Base from '../layouts/Base.astro';
+import Cabecera from '../components/Cabecera.astro';
+import Icono from '../components/Icono.astro';
+import { getSite, pesos } from '../lib/content';
+
+const { plan, contacto } = await getSite();
+const objetivos = ['Ganar fuerza', 'Powerlifting / competir', 'Ganar músculo', 'Bajar de peso', 'Ponerme en forma', 'Otro'];
+const campo = 'mt-2 block min-h-13 w-full rounded-md border-2 border-tinta bg-blanco px-4 text-lg font-normal focus-visible:outline-offset-2 data-invalido:border-[#B3260A] data-invalido:bg-[#FFF1EC]';
+---
+<Base title="Inscripción · Gladiador Gym" description="Completá tus datos y mandanos tu inscripción por WhatsApp. Pagás por transferencia o en el gym.">
+  <main id="contenido">
+    <section class="bg-naranja borde-x pt-5 pb-12 sm:pt-8 lg:pt-12 lg:pb-20">
+      <Cabecera actual="/inscripcion" />
+      <h1 class="titular mt-16 text-[clamp(3.5rem,15vw,10rem)]">
+        <span class="block overflow-hidden pb-[0.05em]"><span class="block" data-linea>Inscribite.</span></span>
+      </h1>
+      <p class="mt-4 max-w-[40ch] text-xl" data-hero-item>Completá tus datos y se arma solo el mensaje para mandarnos por WhatsApp.</p>
+    </section>
+
+    <section class="seccion pt-12 lg:pt-20">
+      <div class="contenedor grid gap-12 lg:grid-cols-[3fr_2fr] lg:gap-20">
+        <form id="inscripcion" class="grid max-w-2xl gap-6" data-alias={contacto.alias} data-whatsapp={contacto.whatsapp} novalidate>
+          <label class="block font-semibold">Nombre y apellido
+            <input class={campo} name="nombre" autocomplete="name" required />
+          </label>
+          <div class="grid gap-6 sm:grid-cols-[1fr_2fr]">
+            <label class="block font-semibold">Edad
+              <input class={campo} name="edad" type="number" inputmode="numeric" min="12" max="99" required />
+            </label>
+            <label class="block font-semibold">Teléfono
+              <input class={campo} name="telefono" type="tel" autocomplete="tel" required />
+            </label>
+          </div>
+          <label class="block font-semibold">¿Qué querés lograr?
+            <select class={campo} name="objetivo" required>
+              <option value="">Elegí una opción</option>
+              {objetivos.map((o) => <option>{o}</option>)}
+            </select>
+          </label>
+
+          <fieldset>
+            <legend class="font-semibold">¿Cómo vas a pagar?</legend>
+            <div class="mt-2 grid gap-3 sm:grid-cols-2">
+              <label class="flex min-h-13 cursor-pointer items-center gap-3 rounded-md border-2 border-tinta bg-blanco px-4 py-3 has-checked:bg-tinta has-checked:text-blanco">
+                <input type="radio" name="pago" value="transferencia" required class="size-5 accent-naranja" /> Transferencia
+              </label>
+              <label class="flex min-h-13 cursor-pointer items-center gap-3 rounded-md border-2 border-tinta bg-blanco px-4 py-3 has-checked:bg-tinta has-checked:text-blanco">
+                <input type="radio" name="pago" value="gym" class="size-5 accent-naranja" /> Pago en el gym
+              </label>
+            </div>
+          </fieldset>
+
+          <div id="panel-transferencia" class="rounded-lg bg-naranja p-6" hidden>
+            <p class="font-semibold">Alias de Mercado Pago</p>
+            <div class="mt-2 flex flex-wrap items-center gap-x-5 gap-y-3">
+              <p class="titular text-[clamp(2rem,7vw,3.25rem)] break-all" id="alias">{contacto.alias}</p>
+              <button type="button" class="btn-tinta" id="copiar" data-cta><Icono nombre="copiar" /><span>Copiar alias</span></button>
+            </div>
+            <p class="mt-1 min-h-6 font-semibold" role="status" id="copiado"></p>
+            <p class="mt-3">{plan.precioAConfirmar ? 'Antes de transferir, confirmá el monto por WhatsApp. Después mandanos' : `Transferí ${pesos(plan.precio ?? 0)} y mandanos`} el comprobante por WhatsApp: cuando envíes el formulario se abre el chat, adjuntá ahí la captura.</p>
+          </div>
+          <div id="panel-gym" class="rounded-lg bg-hueso p-6" hidden>
+            <p>Pagás en el gym cuando vengas a entrenar. Igual mandanos el formulario así te esperamos.</p>
+          </div>
+
+          <p class="min-h-6 font-semibold text-[#B3260A]" role="alert" id="error"></p>
+          <div>
+            <button type="submit" class="btn-tinta" data-cta><Icono nombre="whatsapp" /><span>Enviar por WhatsApp</span></button>
+            <p class="mt-3 text-tinta/75">Se abre WhatsApp con tus datos ya escritos. Solo tenés que tocar enviar.</p>
+          </div>
+        </form>
+
+        <aside class="self-start rounded-lg bg-tinta p-6 text-blanco sm:p-8" aria-labelledby="resumen-plan">
+          <h2 id="resumen-plan" class="titular text-4xl">{plan.nombre}</h2>
+          <p class="mt-2 text-blanco/80">{plan.dias}</p>
+          <p class="titular mt-6 text-6xl text-naranja tabular-nums">{pesos(plan.precio ?? 0)}<span class="ml-2 font-sans text-xl font-semibold text-blanco">por mes</span></p>
+          {plan.precioAConfirmar && <p class="mt-2 font-semibold">Precio a confirmar</p>}
+          <ul class="mt-6 grid gap-2 text-blanco/85">
+            {plan.incluye.map((i) => <li class="flex gap-3"><Icono nombre="check" class="mt-1 size-5 flex-none text-naranja" />{i}</li>)}
+          </ul>
+          <a href="/#plan" class="link mt-6 inline-block">Ver el plan completo</a>
+        </aside>
+      </div>
+    </section>
+  </main>
+</Base>
+
+<script>
+  import { gsap } from 'gsap';
+  import { mensajeInscripcion, type Inscripcion } from '../lib/inscripcion';
+
+  const form = document.querySelector<HTMLFormElement>('#inscripcion')!;
+  const paneles = { transferencia: document.querySelector<HTMLElement>('#panel-transferencia')!, gym: document.querySelector<HTMLElement>('#panel-gym')! };
+  const error = document.querySelector<HTMLElement>('#error')!;
+  const copiado = document.querySelector<HTMLElement>('#copiado')!;
+  const { alias = '', whatsapp = '' } = form.dataset;
+
+  // State feedback for the copy button; with reduced motion the message just appears.
+  let aparecer = (_el: Element) => {};
+  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+    aparecer = (el) => gsap.fromTo(el, { y: 6, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.2, ease: 'power3.out', overwrite: true });
+    return () => { aparecer = () => {}; };
+  });
+
+  form.addEventListener('change', (e) => {
+    const t = e.target as HTMLInputElement;
+    if (t.name !== 'pago') return;
+    for (const [k, el] of Object.entries(paneles)) el.hidden = k !== t.value;
+  });
+
+  document.querySelector('#copiar')!.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(alias);
+      copiado.textContent = 'Alias copiado. Pegalo en Mercado Pago o en tu banco.';
+    } catch {
+      // Clipboard blocked (e.g. non-secure context): select the text so it can be copied by hand.
+      getSelection()?.selectAllChildren(document.querySelector('#alias')!);
+      copiado.textContent = 'No pudimos copiarlo solo. Ya lo dejamos seleccionado: copialo a mano.';
+    }
+    aparecer(copiado);
+  });
+
+  // Marks invalid fields (border + aria-invalid) and writes the summary error; returns whether the form is valid.
+  let intentado = false;
+  const validar = () => {
+    for (const el of form.querySelectorAll<HTMLInputElement>('input:not([type="radio"]), select')) {
+      el.toggleAttribute('data-invalido', !el.validity.valid);
+      el.setAttribute('aria-invalid', String(!el.validity.valid));
+    }
+    const primero = form.querySelector<HTMLElement>(':invalid:not(fieldset)');
+    error.textContent = !primero ? ''
+      : primero.matches('[name="pago"]') ? 'Elegí cómo vas a pagar.'
+      : 'Revisá el campo marcado: falta completarlo o el dato no es válido.';
+    return !primero;
+  };
+  // After the first attempt, keep marks and message in sync while the person fixes things.
+  form.addEventListener('input', () => intentado && validar());
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    intentado = true;
+    if (!validar()) {
+      form.reportValidity();
+      return;
+    }
+    const datos = Object.fromEntries(new FormData(form)) as unknown as Inscripcion;
+    location.href = `https://wa.me/${whatsapp}?text=${encodeURIComponent(mensajeInscripcion(datos, alias))}`;
+  });
+</script>

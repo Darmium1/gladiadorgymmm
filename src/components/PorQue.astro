@@ -1,0 +1,25 @@
+---
+import Foto from './Foto.astro';
+const razones = [
+  ['Powerlifting en serio', 'Sentadilla, banco y peso muerto con la técnica de quienes compiten. Los profes y los dueños se suben a la tarima, así que aprendés de gente que lo hace.'],
+  ['Discos de sobra', 'Nadie te va a pedir prestado el de 20. Hay barras y discos para todos, así que cargás y entrenás.'],
+  ['Espacio para moverte', 'Mucho lugar entre equipos. Entrenás sin esquivar gente ni esperar que se libere un rincón.'],
+  ['Una comunidad que alienta', 'Acá el último intento se grita. Venís por los kilos y te quedás por la gente.'],
+];
+---
+<section class="seccion" aria-labelledby="porque-titulo">
+  <div class="contenedor grid gap-12 lg:grid-cols-[5fr_6fr] lg:gap-20">
+    <div class="lg:sticky lg:top-12 lg:self-start">
+      <h2 id="porque-titulo" class="titular-seccion" data-reveal>Acá se viene a levantar.</h2>
+      <Foto class="mt-10 hidden lg:flex" ratio="3/2" alt="La sala con las paredes naranjas, vista entera" />
+    </div>
+    <ul class="grid gap-10 sm:grid-cols-2 lg:grid-cols-1 lg:gap-14 lg:pt-4">
+      {razones.map(([t, d]) => (
+        <li data-reveal>
+          <h3 class="titular text-[clamp(2rem,4vw,3.25rem)]">{t}</h3>
+          <p class="mt-3 max-w-[46ch] text-tinta/80">{d}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

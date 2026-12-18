@@ -1,0 +1,8 @@
+dias: Lunes a viernes
+turnos:
+  - desde: '05:00'
+    hasta: '11:00'
+  - desde: '15:00'
+    hasta: '22:00'
+cerrado: Sábado y domingo
+tranquilas: []

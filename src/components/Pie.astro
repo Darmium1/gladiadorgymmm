@@ -1,0 +1,19 @@
+---
+import Logo from '../assets/logo-provisorio.svg';
+interface Props { contacto: { direccion: string; instagram: string | null; instagramUsuario: string; mapa: string | null; whatsappVisible: string; whatsapp: string } }
+const { contacto: c } = Astro.props;
+---
+<footer class="bg-tinta py-14 text-blanco">
+  <div class="contenedor grid gap-8 md:grid-cols-[1fr_auto] md:items-end">
+    <div>
+      <p class="marca flex items-center gap-2.5 text-2xl"><Logo class="size-9" aria-hidden="true" /> Gladiador Gym</p>
+      <p class="mt-3 text-blanco/80">{c.direccion}. Lunes a viernes.</p>
+    </div>
+    <ul class="flex flex-wrap gap-x-6">
+      <li><a class="link inline-block py-2" href={`https://wa.me/${c.whatsapp}`} target="_blank" rel="noopener">WhatsApp {c.whatsappVisible}</a></li>
+      {c.instagram && <li><a class="link inline-block py-2" href={c.instagram} target="_blank" rel="noopener">Instagram</a></li>}
+      {c.mapa && <li><a class="link inline-block py-2" href={c.mapa} target="_blank" rel="noopener">Cómo llegar</a></li>}
+      <li><a class="link inline-block py-2" href="/inscripcion">Inscripción</a></li>
+    </ul>
+  </div>
+</footer>

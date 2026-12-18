@@ -1,0 +1,71 @@
+@import "tailwindcss";
+@import "@fontsource-variable/anybody/standard.css";
+@import "@fontsource-variable/instrument-sans/index.css";
+
+/* Dirección 1 · Cartel de barrio (ver CLAUDE.md) */
+@theme {
+  --color-naranja: #FF5A1F;
+  --color-tinta: #17130F;
+  --color-papel: #F4F1EC;
+  --color-blanco: #FFFFFF;
+  --color-hueso: #E4DED5;
+  --font-display: "Anybody Variable", "Arial Narrow", sans-serif;
+  --font-sans: "Instrument Sans Variable", system-ui, sans-serif;
+  --ease-out-fuerte: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 1rem; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+  a, button, summary, label, select { touch-action: manipulation; }
+  body { @apply bg-papel text-tinta font-sans antialiased; font-size: 1.0625rem; line-height: 1.5; }
+  @media (min-width: 64rem) { body { font-size: 1.125rem; } }
+  :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+  ::selection { background: var(--color-tinta); color: var(--color-naranja); }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+}
+
+@utility titular {
+  font-family: var(--font-display);
+  font-weight: 850;
+  font-stretch: 72%;
+  line-height: 0.9;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+@utility titular-seccion { @apply titular; font-size: clamp(3rem, 11vw, 6.5rem); }
+@utility marca { font-family: var(--font-display); font-weight: 850; font-stretch: 130%; letter-spacing: -0.01em; }
+/* Side padding that also clears the notch in landscape (viewport-fit=cover in Base.astro). */
+@utility borde-x {
+  --pad: 1.25rem;
+  padding-left: max(var(--pad), env(safe-area-inset-left));
+  padding-right: max(var(--pad), env(safe-area-inset-right));
+  @variant sm { --pad: 2rem; }
+  @variant lg { --pad: 4rem; }
+}
+@utility contenedor { @apply mx-auto w-full max-w-[90rem] borde-x; }
+@utility seccion { @apply py-20 lg:py-32; }
+@utility btn {
+  @apply inline-flex min-h-13 items-center justify-center gap-[0.6em] rounded-[0.4em] px-[1.4em] py-[0.85em] font-semibold no-underline;
+  font-size: clamp(1.05rem, 1.2vw, 1.2rem);
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background-color 150ms ease, color 150ms ease;
+  & svg { width: 1.2em; height: 1.2em; flex: none; }
+}
+/* Focus ring color per button so it contrasts with the surface each one sits on (white text would give a white ring on papel). */
+@utility btn-tinta { @apply btn bg-tinta text-blanco; &:focus-visible { outline-color: var(--color-tinta); } }
+@utility btn-naranja { @apply btn bg-naranja text-tinta hover:bg-blanco; &:focus-visible { outline-color: var(--color-naranja); } }
+@utility btn-borde { @apply btn border-2 border-current bg-transparent hover:bg-tinta hover:border-tinta hover:text-blanco; }
+@utility link { @apply underline decoration-2 underline-offset-[0.2em]; }
+
+/* Classes set before paint by the inline script in Base.astro, so nothing paints and then jumps when GSAP loads late. */
+.motion [data-hero-item], .motion [data-reveal], .motion [data-disco] { visibility: hidden; }
+
+/* Hero headline is the LCP: pure CSS entrance that starts on first paint, so it never waits for JS.
+   Starts partly risen inside its mask (overflow-hidden wrapper) so it is visible from the very first frame. */
+@keyframes linea-sube { from { transform: translateY(40%); } }
+@media (prefers-reduced-motion: no-preference) {
+  [data-linea] { animation: linea-sube 0.6s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  :nth-child(2) > [data-linea] { animation-delay: 80ms; }
+}
+.js [data-wa-flotante] { visibility: hidden; }

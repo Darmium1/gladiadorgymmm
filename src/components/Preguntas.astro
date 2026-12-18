@@ -1,0 +1,21 @@
+---
+interface Props { faq: { pregunta: string; respuesta: string }[]; precio: string }
+const { faq, precio } = Astro.props;
+---
+<section id="preguntas" class="seccion pt-0 lg:pt-0" aria-labelledby="preguntas-titulo">
+  <div class="contenedor grid gap-10 lg:grid-cols-[2fr_3fr] lg:gap-20">
+    <h2 id="preguntas-titulo" class="titular-seccion lg:sticky lg:top-12 lg:self-start" data-reveal>Lo que siempre nos preguntan</h2>
+    <div class="border-t-2 border-tinta">
+      {faq.map((f) => (
+        <details class="group border-b-2 border-tinta" data-reveal>
+          <summary class="flex min-h-16 cursor-pointer list-none items-center justify-between gap-6 py-4 text-xl font-semibold [&::-webkit-details-marker]:hidden">
+            {f.pregunta}
+            <svg viewBox="0 0 24 24" class="size-6 flex-none transition-transform duration-200 ease-(--ease-out-fuerte) group-open:rotate-45 motion-reduce:transition-none" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" /></svg>
+          </summary>
+          {/* {precio} in Keystatic answers is replaced with the current plan price. */}
+          <p class="max-w-[60ch] pb-6 text-lg text-tinta/85">{f.respuesta.replaceAll('{precio}', precio)}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
