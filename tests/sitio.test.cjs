@@ -86,11 +86,11 @@ for (const ancho of ANCHOS) {
     }
   });
 
-  test(`${ancho}px · navegación: skip link, anclas, FAQ, WhatsApp flotante`, async () => {
+  test(`${ancho}px · navegación: anclas, FAQ, WhatsApp flotante`, async () => {
     const { ctx, page } = await abrir('/', ancho);
     await page.keyboard.press('Tab');
-    assert.equal(await page.evaluate(() => document.activeElement.textContent.trim()), 'Saltar al contenido');
-    assert.ok(await page.locator('a:has-text("Saltar al contenido")').isVisible(), 'skip link visible al enfocarlo');
+    assert.equal(await page.evaluate(() => document.activeElement.getAttribute('rel')), 'home', 'primer Tab va a la marca');
+    assert.equal(await page.locator('text=Saltar al contenido').count(), 0, 'sin skip link');
 
     if (ancho >= 1024) {
       await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Horarios' }).click();
@@ -136,7 +136,7 @@ for (const ancho of ANCHOS) {
       assert.ok(Math.abs(a.x + a.width / 2 - (w.x + w.width / 2)) < 1, 'alineado con WhatsApp');
       await boton.click();
       await page.waitForFunction(() => scrollY === 0);
-      assert.equal(await page.evaluate(() => document.activeElement.getAttribute('href')), '#contenido', 'foco al skip link');
+      assert.deepEqual(await page.evaluate(() => [document.activeElement.tagName, document.activeElement.matches(':focus-visible')]), ['HEADER', false], 'foco al header, sin anillo al clickear');
       await page.waitForTimeout(300);
       assert.equal(await boton.isVisible(), false, `se oculta arriba en ${ruta}`);
       await ctx.close();

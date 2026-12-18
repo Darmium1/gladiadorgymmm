@@ -14,7 +14,7 @@ import Icono from './Icono.astro';
   boton.addEventListener('click', () => {
     const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
     scrollTo({ top: 0, behavior: quieto ? 'instant' : 'smooth' });
-    // Skip link is the page's first focusable element, so the next Tab starts from the top.
-    document.querySelector<HTMLElement>('a[href="#contenido"]')?.focus({ preventScroll: true });
+    // Next Tab starts from the top; global :focus-visible shows the ring only for keyboard.
+    document.querySelector<HTMLElement>('header')?.focus({ preventScroll: true });
   });
 </script>

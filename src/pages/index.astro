@@ -16,7 +16,7 @@ const s = await getSite();
 const c = s.contacto;
 ---
 <Base title="Gladiador Gym · Powerlifting en Posadas" description={`Gimnasio con enfoque en powerlifting en ${c.direccion}. Pase libre de lunes a viernes, profes que compiten y discos de sobra.`}>
-  <main id="contenido">
+  <main>
     <Hero whatsapp={c.whatsapp} />
     <PorQue />
     <Plan plan={s.plan} whatsapp={c.whatsapp} />

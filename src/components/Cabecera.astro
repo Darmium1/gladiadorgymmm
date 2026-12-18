@@ -4,7 +4,7 @@ interface Props { inicio?: boolean; actual?: string }
 const base = Astro.props.inicio ? '' : '/';
 const links = [['Plan', 'plan'], ['Clases', 'clases'], ['Horarios', 'horarios'], ['Preguntas', 'preguntas'], ['Contacto', 'contacto']];
 ---
-<header class="flex items-center justify-between gap-4" data-hero-item>
+<header tabindex="-1" class="flex items-center justify-between gap-4" data-hero-item>
   <a href="/" class="marca flex items-center gap-2.5 text-[clamp(1.35rem,1rem+1vw,2rem)] no-underline" rel="home">
     <Logo class="size-[1.5em] flex-none" aria-hidden="true" /> Gladiador
   </a>

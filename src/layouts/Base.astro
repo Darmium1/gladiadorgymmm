@@ -61,7 +61,6 @@ const gym = {
     <script is:inline>{ const h = document.documentElement; h.classList.add('js'); if (matchMedia('(prefers-reduced-motion: no-preference)').matches) h.classList.add('motion'); }</script>
   </head>
   <body>
-    <a href="#contenido" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded focus:bg-tinta focus:px-4 focus:py-2 focus:text-blanco">Saltar al contenido</a>
     {aviso?.activo && <Aviso texto={aviso.texto} />}
     <slot />
     <Pie contacto={contacto} />
