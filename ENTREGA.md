@@ -4,7 +4,7 @@ Todo se cambia desde el panel, sin tocar código. Cada vez que guardás, la web 
 
 ## Entrar
 
-1. Abrí **https://TU-DOMINIO/keystatic** (la dirección de la web + `/keystatic`).
+1. Abrí **https://gladiador-gym.mauripruebasmm.workers.dev/keystatic** (la dirección de la web + `/keystatic`).
 2. Tocá **Sign in with GitHub** y entrá con la cuenta de GitHub que tiene acceso al repositorio.
 3. A la izquierda vas a ver el menú: *Precios y horarios*, *Gente* e *Info*.
 
