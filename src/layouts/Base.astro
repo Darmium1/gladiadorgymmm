@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import Aviso from '../components/Aviso.astro';
+import Cabecera from '../components/Cabecera.astro';
 import Pie from '../components/Pie.astro';
 import VolverArriba from '../components/VolverArriba.astro';
 import WhatsAppFlotante from '../components/WhatsAppFlotante.astro';
@@ -62,6 +63,7 @@ const gym = {
   </head>
   <body>
     {aviso?.activo && <Aviso texto={aviso.texto} />}
+    <Cabecera instagram={contacto.instagram} />
     <slot />
     <Pie contacto={contacto} />
     <VolverArriba />

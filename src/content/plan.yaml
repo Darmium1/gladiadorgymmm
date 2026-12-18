@@ -3,13 +3,11 @@ dias: Lunes a viernes
 precio: 35000
 precioAConfirmar: false
 incluye:
-  - Entrás de lunes a viernes, en el turno de la mañana y en el de la tarde
-  - Barras y discos de sobra, sin hacer fila para cargar
-  - Espacio para entrenar sin chocarte con nadie
+  - Mañana y tarde, en cualquiera de los dos turnos
+  - 'Espacio, barras y discos de sobra: sin filas ni choques'
   - Profes y dueños con experiencia en competencias de powerlifting
   - Una comunidad que te banca en el último intento
 asesoramientoTitulo: Asesoramiento personalizado
 asesoramientoTexto: >-
   Un plan armado para vos, según tu objetivo y tu punto de partida. Es opcional
   y se suma a la cuota.
-asesoramientoPrecio: Consultar

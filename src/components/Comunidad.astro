@@ -17,7 +17,7 @@ const { actividades, fotos, instagram, usuario, seguidores } = Astro.props;
       )}
     </div>
     {actividades.length > 0 && (
-      <ul class="mt-16 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
+      <ul class="mt-16 grid gap-10 sm:grid-cols-2 xl:grid-cols-4 xl:gap-8">
         {actividades.map((a) => (
           <li data-reveal>
             <h3 class="titular text-[clamp(2rem,4vw,2.75rem)] text-naranja">{a.titulo}</h3>
@@ -27,10 +27,10 @@ const { actividades, fotos, instagram, usuario, seguidores } = Astro.props;
       </ul>
     )}
   </div>
-  <ul class="contenedor mt-14 grid scroll-px-5 sm:scroll-px-8 snap-x snap-mandatory auto-cols-[72%] grid-flow-col gap-4 overflow-x-auto pb-2 sm:auto-cols-[40%] lg:grid-flow-row lg:grid-cols-5 lg:overflow-visible" aria-label="Fotos del gym" tabindex="0">
+  <ul class="contenedor mt-14 grid scroll-px-5 sm:scroll-px-8 snap-x snap-mandatory auto-cols-[72%] grid-flow-col gap-4 overflow-x-auto pb-2 sm:auto-cols-[40%] md:auto-cols-[30%] lg:grid-flow-row lg:grid-cols-5 lg:overflow-visible" aria-label="Fotos del gym" tabindex="0">
     {fotos.map((f) => (
       <li class="snap-start" data-reveal>
-        <Foto src={f.imagen} alt={f.alt} ratio="4/5" sizes="(min-width: 64rem) 18vw, 72vw" />
+        <Foto src={f.imagen} alt={f.alt} ratio="4/5" sizes="(min-width: 64rem) 18vw, (min-width: 48rem) 30vw, 72vw" />
       </li>
     ))}
   </ul>

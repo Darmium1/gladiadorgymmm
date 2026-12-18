@@ -1,6 +1,5 @@
 ---
 import Base from '../layouts/Base.astro';
-import Cabecera from '../components/Cabecera.astro';
 import Icono from '../components/Icono.astro';
 import { getSite, pesos } from '../lib/content';
 
@@ -10,9 +9,8 @@ const campo = 'mt-2 block min-h-13 w-full rounded-md border-2 border-tinta bg-bl
 ---
 <Base title="Inscripción · Gladiador Gym" description="Completá tus datos y mandanos tu inscripción por WhatsApp. Pagás por transferencia o en el gym.">
   <main>
-    <section class="bg-naranja borde-x pt-5 pb-12 sm:pt-8 lg:pt-12 lg:pb-20">
-      <Cabecera actual="/inscripcion" />
-      <h1 class="titular mt-16 text-[clamp(3.5rem,15vw,10rem)]">
+    <section class="bg-naranja borde-x pb-12 lg:pb-20">
+      <h1 class="titular pt-12 lg:pt-16 text-[clamp(3.5rem,15vw,10rem)]">
         <span class="block overflow-hidden pb-[0.05em]"><span class="block" data-linea>Inscribite.</span></span>
       </h1>
       <p class="mt-4 max-w-[40ch] text-xl" data-hero-item>Completá tus datos y se arma solo el mensaje para mandarnos por WhatsApp.</p>
@@ -71,7 +69,7 @@ const campo = 'mt-2 block min-h-13 w-full rounded-md border-2 border-tinta bg-bl
           </div>
         </form>
 
-        <aside class="self-start rounded-lg bg-tinta p-6 text-blanco sm:p-8" aria-labelledby="resumen-plan">
+        <aside class="max-w-2xl self-start rounded-lg lg:max-w-none bg-tinta p-6 text-blanco sm:p-8" aria-labelledby="resumen-plan">
           <h2 id="resumen-plan" class="titular text-4xl">{plan.nombre}</h2>
           <p class="mt-2 text-blanco/80">{plan.dias}</p>
           <p class="titular mt-6 text-6xl text-naranja tabular-nums">{pesos(plan.precio ?? 0)}<span class="ml-2 font-sans text-xl font-semibold text-blanco">por mes</span></p>

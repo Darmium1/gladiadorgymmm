@@ -1,7 +1,7 @@
 ---
 import BotonWhatsApp from './BotonWhatsApp.astro';
 import Icono from './Icono.astro';
-interface Props { contacto: { whatsapp: string; whatsappVisible: string; direccion: string; mapa: string | null; instagram: string | null } }
+interface Props { contacto: { whatsapp: string; direccion: string; mapa: string | null; instagram: string | null } }
 const { contacto: c } = Astro.props;
 const embed = `https://www.google.com/maps?q=${encodeURIComponent(c.direccion)}&output=embed`;
 ---
@@ -12,12 +12,12 @@ const embed = `https://www.google.com/maps?q=${encodeURIComponent(c.direccion)}&
       <p class="mt-6 text-2xl font-semibold" data-reveal>{c.direccion}</p>
       <p class="mt-2 max-w-[40ch] text-lg" data-reveal>Escribinos antes y te esperamos. O caé directo en horario: la barra ya está cargada.</p>
       <div class="mt-8 flex flex-wrap gap-3" data-reveal>
-        <BotonWhatsApp numero={c.whatsapp} label={`WhatsApp ${c.whatsappVisible}`} />
+        <BotonWhatsApp numero={c.whatsapp} />
         {c.mapa && <a href={c.mapa} target="_blank" rel="noopener" class="btn-borde" data-cta><Icono nombre="mapa" />Cómo llegar</a>}
       </div>
     </div>
     <div class="overflow-hidden rounded-lg bg-hueso" data-reveal>
-      <iframe src={embed} title={`Mapa: ${c.direccion}`} loading="lazy" referrerpolicy="no-referrer-when-downgrade" class="block aspect-[4/3] w-full border-0"></iframe>
+      <iframe src={embed} title={`Mapa: ${c.direccion}`} loading="lazy" referrerpolicy="no-referrer-when-downgrade" class="block aspect-[4/3] w-full border-0 md:aspect-video lg:aspect-[4/3]"></iframe>
     </div>
   </div>
 </section>

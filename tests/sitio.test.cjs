@@ -70,6 +70,15 @@ for (const ancho of ANCHOS) {
     const clases = was.filter((w) => w.clase);
     assert.deepEqual(clases.map((w) => w.clase), Object.keys(WA_CLASE), 'una consulta por clase');
     for (const w of clases) assert.match(new URL(w.href).searchParams.get('text'), new RegExp(w.clase));
+    // The number lives in the link only: no visible text shows it, and the general buttons share one label.
+    const textos = await page.$$eval('a[href*="wa.me"]', (as) => as.map((a) => (a.getAttribute('aria-label') || a.textContent).trim()));
+    for (const t of textos) assert.doesNotMatch(t, /\d{3}/, `número visible: ${t}`);
+    for (const sel of ['#hero-cta', '#contacto a[href*="wa.me"]', '[data-wa-flotante]'])
+      assert.equal(await page.locator(sel).evaluate((a) => (a.getAttribute('aria-label') || a.textContent).trim()), 'Consultanos por WhatsApp', sel);
+    assert.equal(await page.locator('footer a[href*="wa.me"]').count(), 0, 'sin WhatsApp en el pie');
+    assert.equal(await page.locator('#plan article:has(#plan-nombre) a[href*="wa.me"]').count(), 0, 'card del plan sin WhatsApp');
+    const ld = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+    assert.equal(ld.telephone, `+${WA_GYM}`, 'schema.org conserva el número');
     await ctx.close();
   });
 
@@ -86,19 +95,49 @@ for (const ancho of ANCHOS) {
     }
   });
 
-  test(`${ancho}px · navegación: anclas, FAQ, WhatsApp flotante`, async () => {
+  test(`${ancho}px · header fijo y menú: foco atrapado, Esc, anclas sin quedar tapadas`, async () => {
     const { ctx, page } = await abrir('/', ancho);
-    await page.keyboard.press('Tab');
-    assert.equal(await page.evaluate(() => document.activeElement.getAttribute('rel')), 'home', 'primer Tab va a la marca');
-    assert.equal(await page.locator('text=Saltar al contenido').count(), 0, 'sin skip link');
+    const header = page.locator('header');
+    const abrirMenu = page.getByRole('button', { name: 'Menú', exact: true });
+    const menu = page.locator('#menu');
+    const inscribite = header.getByRole('link', { name: 'Inscribite', exact: true });
+    assert.equal(await inscribite.getAttribute('href'), '/inscripcion');
+    assert.match(await inscribite.evaluate((a) => getComputedStyle(a).backgroundColor), /rgb\(23, 19, 15\)/, 'Inscribite es un botón relleno');
+    assert.equal(await page.getByRole('link', { name: 'Inscribite online' }).count(), 0, 'hero sin link de inscripción');
 
-    if (ancho >= 1024) {
-      await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Horarios' }).click();
-      await page.waitForFunction(() => location.hash === '#horarios');
-      const top = await page.locator('#horarios').evaluate((e) => e.getBoundingClientRect().top);
-      assert.ok(Math.abs(top) < 40, `#horarios no quedó arriba (${top})`);
-    } else {
-      assert.equal(await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Horarios' }).isVisible(), false, 'nav de anclas oculto en mobile');
+    await page.evaluate(() => scrollTo(0, innerHeight * 3));
+    await page.waitForTimeout(100);
+    assert.equal(Math.round((await header.boundingBox()).y), 0, 'header fijo arriba al scrollear');
+    assert.ok((await header.boundingBox()).height <= 80, 'header compacto');
+
+    // Open: aria-expanded, focus inside, Tab never leaves the panel.
+    assert.equal(await abrirMenu.getAttribute('aria-expanded'), 'false');
+    await abrirMenu.focus();
+    await page.keyboard.press('Enter');
+    assert.ok(await menu.isVisible());
+    assert.equal(await abrirMenu.getAttribute('aria-expanded'), 'true');
+    const nombres = await menu.getByRole('link').allTextContents();
+    assert.deepEqual(nombres.map((n) => n.trim()), ['Planes', 'Clases', 'Horarios', 'Comunidad', 'Reseñas', 'Preguntas', 'Contacto', 'Instagram']);
+    for (let i = 0; i < 12; i++) {
+      await page.keyboard.press('Tab');
+      assert.ok(await page.evaluate(() => !!document.activeElement.closest('#menu') || document.activeElement === document.body), `Tab ${i + 1} salió del menú`);
+    }
+    // Esc closes and gives focus back to the menu button.
+    await page.keyboard.press('Escape');
+    assert.equal(await menu.isVisible(), false, 'Esc cierra');
+    await page.waitForFunction(() => document.querySelector('[aria-controls="menu"]').getAttribute('aria-expanded') === 'false'); // "close" fires async
+    assert.equal(await page.evaluate(() => document.activeElement.getAttribute('aria-controls')), 'menu', 'foco vuelve al botón');
+
+    // Each section link closes the menu and lands just below the header.
+    for (const [nombre, id] of [['Horarios', 'horarios'], ['Planes', 'plan'], ['Reseñas', 'resenas'], ['Contacto', 'contacto']]) {
+      await abrirMenu.click();
+      await menu.getByRole('link', { name: nombre }).click();
+      await page.waitForFunction((h) => location.hash === h, `#${id}`);
+      await page.waitForTimeout(200);
+      assert.equal(await menu.isVisible(), false, `${nombre}: el menú se cierra`);
+      const top = await page.locator(`#${id}`).evaluate((e) => e.getBoundingClientRect().top);
+      const base = (await header.boundingBox()).height;
+      assert.ok(top >= base - 1 && top < base + 40, `${nombre}: #${id} en ${top}, header mide ${base}`);
     }
 
     const faq = page.locator('#preguntas details').first();
@@ -229,3 +268,58 @@ for (const ancho of ANCHOS) {
     await m.ctx.close();
   });
 }
+
+test('contenido: horarios en "hs" y card del pase libre', async () => {
+  for (const ancho of [390, 768, 1440]) {
+    const { ctx, page } = await abrir('/', ancho);
+    const texto = await page.locator('main').innerText();
+    assert.doesNotMatch(texto, /\d h\b/, 'quedó una hora con "h"');
+    assert.match(await page.locator('#horarios').innerText(), /5 a 11 hs[\s\S]*15 a 22 hs/);
+    assert.match(await page.locator('#clases').innerText(), /9 a 10 hs/);
+
+    const card = page.locator('#plan article:has(#plan-nombre)');
+    const [nombre, dias] = [await card.locator('#plan-nombre').boundingBox(), await card.getByText('Lunes a viernes', { exact: true }).boundingBox()];
+    assert.ok(dias.y > nombre.y + nombre.height - 2 && Math.abs(dias.x - nombre.x) < 2, '"Lunes a viernes" debajo de "Pase libre", alineado a la izquierda');
+    const items = card.locator('li');
+    assert.deepEqual((await items.allInnerTexts()).map((t) => t.trim()), [
+      'Mañana y tarde, en cualquiera de los dos turnos',
+      'Espacio, barras y discos de sobra: sin filas ni choques',
+      'Profes y dueños con experiencia en competencias de powerlifting',
+      'Una comunidad que te banca en el último intento',
+    ]);
+    if (ancho >= 768) {
+      const ys = await items.evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+      assert.ok(ys[0] === ys[1] && ys[2] === ys[3] && ys[2] > ys[0], `2 y 2 parejos: ${ys}`);
+    }
+    assert.deepEqual((await card.locator('a').allInnerTexts()).map((t) => t.trim()), ['Quiero inscribirme']);
+    const ases = page.locator('#plan article:has(#ases-titulo)');
+    assert.equal(await ases.getByText('Consultar', { exact: true }).count(), 0, 'sin título "Consultar"');
+    assert.ok(await ases.getByRole('link', { name: 'Consultar precio' }).isVisible());
+    await ctx.close();
+  }
+});
+
+test('header, volver arriba y WhatsApp flotante no se tapan (360–1440)', async () => {
+  const choca = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+  for (const ancho of [360, 390, 768, 980, 1024, 1280, 1440]) for (const alto of [560, 900]) {
+    const { ctx, page } = await abrir('/', ancho, { ctx: { viewport: { width: ancho, height: alto } } });
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight / 2));
+    await page.waitForTimeout(300);
+    const cajas = {};
+    for (const [k, sel] of [['header', 'header'], ['arriba', '[data-arriba]'], ['whatsapp', '[data-wa-flotante]']]) {
+      assert.ok(await page.locator(sel).isVisible(), `${k} visible en ${ancho}×${alto}`);
+      cajas[k] = await page.locator(sel).boundingBox();
+    }
+    for (const [a, b] of [['header', 'arriba'], ['header', 'whatsapp'], ['arriba', 'whatsapp']])
+      assert.ok(!choca(cajas[a], cajas[b]), `${a} y ${b} se tapan en ${ancho}×${alto}`);
+    // At the very bottom the footer stays clear of the floating buttons.
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+    await page.waitForTimeout(300);
+    const flotantes = [await page.locator('[data-arriba]').boundingBox(), await page.locator('[data-wa-flotante]').boundingBox()];
+    for (const l of await page.locator('footer a, footer p').all()) {
+      const c = await l.boundingBox();
+      for (const f of flotantes) assert.ok(!choca(c, f), `pie tapado en ${ancho}×${alto}: ${await l.innerText()}`);
+    }
+    await ctx.close();
+  }
+});

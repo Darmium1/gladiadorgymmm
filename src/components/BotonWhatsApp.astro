@@ -2,7 +2,7 @@
 import Icono from './Icono.astro';
 import { waLink, WA_TEXTO } from '../lib/content';
 interface Props { numero: string; texto?: string; label?: string; class?: string; id?: string }
-const { numero, texto = WA_TEXTO, label = 'Escribinos por WhatsApp', class: clase = 'btn-tinta', id } = Astro.props;
+const { numero, texto = WA_TEXTO, label = 'Consultanos por WhatsApp', class: clase = 'btn-tinta', id } = Astro.props;
 ---
 <a class:list={[clase, 'inline-flex items-center gap-[0.5em]']} href={waLink(numero, texto)} target="_blank" rel="noopener" data-cta id={id}>
   <Icono nombre="whatsapp" class="size-[1.2em] flex-none" /><span>{label}</span>

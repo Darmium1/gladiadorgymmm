@@ -21,7 +21,7 @@ const marcas = [...new Set(h.turnos.flatMap((t) => [t.desde, t.hasta]))];
       <div data-reveal>
         <p class="text-2xl font-semibold">{h.dias}</p>
         <ul class="mt-2">
-          {h.turnos.map((t) => <li class="titular text-[clamp(3rem,8vw,5.5rem)] tabular-nums">{corto(t.desde)} a {corto(t.hasta)} h</li>)}
+          {h.turnos.map((t) => <li class="titular text-[clamp(3rem,8vw,5.5rem)] tabular-nums">{corto(t.desde)} a {corto(t.hasta)} hs</li>)}
         </ul>
         <p class="mt-6 text-lg text-tinta/80">{h.cerrado}: cerrado.</p>
       </div>
@@ -41,7 +41,7 @@ const marcas = [...new Set(h.turnos.flatMap((t) => [t.desde, t.hasta]))];
         </ul>
         {h.tranquilas.length > 0 ? (
           <ul class="mt-8 grid gap-2 text-lg">
-            {h.tranquilas.map((t) => <li><strong>{t.desde} a {t.hasta}</strong>{t.nota && ` · ${t.nota}`}</li>)}
+            {h.tranquilas.map((t) => <li><strong>{t.desde} a {t.hasta} hs</strong>{t.nota && ` · ${t.nota}`}</li>)}
           </ul>
         ) : (
           <div class="mt-8 rounded-md border-2 border-tinta p-5">

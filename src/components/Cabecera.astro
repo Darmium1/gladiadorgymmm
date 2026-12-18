@@ -1,17 +1,59 @@
 ---
 import Logo from '../assets/logo-provisorio.svg';
-interface Props { inicio?: boolean; actual?: string }
-const base = Astro.props.inicio ? '' : '/';
-const links = [['Plan', 'plan'], ['Clases', 'clases'], ['Horarios', 'horarios'], ['Preguntas', 'preguntas'], ['Contacto', 'contacto']];
+import Icono from './Icono.astro';
+interface Props { instagram: string | null }
+const { instagram } = Astro.props;
+// Static build serves /inscripcion.html, dev serves /inscripcion.
+const enInscripcion = /^\/inscripcion(\.html|\/)?$/.test(Astro.url.pathname);
+// "/#id" works from every page; on the home page it is a plain in-page jump.
+const links = [['Planes', 'plan'], ['Clases', 'clases'], ['Horarios', 'horarios'], ['Comunidad', 'comunidad'], ['Reseñas', 'resenas'], ['Preguntas', 'preguntas'], ['Contacto', 'contacto']];
+const fila = 'contenedor flex h-(--cabecera) items-center justify-between gap-2';
+const botonIcono = 'grid size-11 flex-none place-items-center rounded-md border-2 border-current';
 ---
-<header tabindex="-1" class="flex items-center justify-between gap-4" data-hero-item>
-  <a href="/" class="marca flex items-center gap-2.5 text-[clamp(1.35rem,1rem+1vw,2rem)] no-underline" rel="home">
-    <Logo class="size-[1.5em] flex-none" aria-hidden="true" /> Gladiador
-  </a>
-  <nav aria-label="Principal" class="flex items-center gap-6 font-medium">
-    <ul class="hidden gap-6 lg:flex">
-      {links.map(([t, id]) => <li><a class="link inline-block py-2 decoration-1 hover:decoration-2" href={`${base}#${id}`}>{t}</a></li>)}
-    </ul>
-    <a href="/inscripcion" class="link inline-block py-2 font-semibold" aria-current={Astro.props.actual === '/inscripcion' ? 'page' : undefined}>Inscribite</a>
-  </nav>
+<header tabindex="-1" class="sticky top-0 z-40 border-b-2 border-tinta bg-naranja pt-[env(safe-area-inset-top)] text-tinta">
+  <div class={fila}>
+    <a href="/" class="marca flex min-h-11 items-center gap-2 text-[clamp(1rem,0.55rem+1.9vw,1.75rem)] no-underline" rel="home">
+      <Logo class="size-[1.5em] flex-none" aria-hidden="true" /> Gladiador
+    </a>
+    <div class="flex items-center gap-2 sm:gap-3">
+      <a href="/inscripcion" class="btn-chico" data-cta aria-current={enInscripcion ? 'page' : undefined}>Inscribite</a>
+      <button type="button" class={botonIcono} aria-label="Menú" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu" data-menu-abrir>
+        <Icono nombre="menu" class="size-6" />
+      </button>
+    </div>
+  </div>
+  <dialog id="menu" aria-label="Menú" class="menu ml-auto h-dvh max-h-none w-full max-w-md bg-tinta p-0 text-blanco backdrop:bg-tinta/60">
+    <div class="flex min-h-full flex-col pt-[env(safe-area-inset-top)] pb-[max(2rem,env(safe-area-inset-bottom))]">
+      <div class={fila}>
+        <p class="marca text-lg" aria-hidden="true">Menú</p>
+        <button type="button" class={botonIcono} aria-label="Cerrar menú" data-menu-cerrar>
+          <Icono nombre="cerrar" class="size-6" />
+        </button>
+      </div>
+      <nav aria-label="Principal" class="contenedor mt-4">
+        <ul class="border-t-2 border-blanco/20">
+          {links.map(([t, id]) => (
+            <li class="border-b-2 border-blanco/20"><a href={`/#${id}`} class="titular block py-3 text-[clamp(2.25rem,9vw,3rem)] no-underline hover:text-naranja">{t}</a></li>
+          ))}
+        </ul>
+        {instagram && (
+          <a href={instagram} target="_blank" rel="noopener" class="mt-8 inline-flex min-h-11 items-center gap-2 text-lg font-semibold underline decoration-2 underline-offset-[0.2em] hover:text-naranja">
+            <Icono nombre="instagram" class="size-6" />Instagram
+          </a>
+        )}
+      </nav>
+    </div>
+  </dialog>
 </header>
+<script>
+  // Native modal <dialog>: traps focus, Esc closes, focus returns to the menu button on close.
+  const menu = document.querySelector<HTMLDialogElement>('#menu')!;
+  const abrir = document.querySelector<HTMLButtonElement>('[data-menu-abrir]')!;
+  abrir.addEventListener('click', () => { menu.showModal(); abrir.setAttribute('aria-expanded', 'true'); });
+  menu.addEventListener('close', () => abrir.setAttribute('aria-expanded', 'false'));
+  // Close button, any link (the jump to the section happens after closing) and taps on the backdrop.
+  menu.addEventListener('click', (e) => {
+    const t = e.target as Element;
+    if (t === menu || t.closest('[data-menu-cerrar], a')) menu.close();
+  });
+</script>

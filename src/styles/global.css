@@ -15,7 +15,10 @@
 }
 
 @layer base {
-  html { scroll-behavior: smooth; scroll-padding-top: 1rem; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+  :root { --cabecera: 3.75rem; }
+  @media (min-width: 64rem) { :root { --cabecera: 4.5rem; } }
+  /* Anchor jumps land below the sticky header. */
+  html { scroll-behavior: smooth; scroll-padding-top: calc(var(--cabecera) + env(safe-area-inset-top) + 1rem); -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
   a, button, summary, label, select { touch-action: manipulation; }
   body { @apply bg-papel text-tinta font-sans antialiased; font-size: 1.0625rem; line-height: 1.5; }
   @media (min-width: 64rem) { body { font-size: 1.125rem; } }
@@ -55,6 +58,8 @@
 /* Focus ring color per button so it contrasts with the surface each one sits on (white text would give a white ring on papel). */
 @utility btn-tinta { @apply btn bg-tinta text-blanco; &:focus-visible { outline-color: var(--color-tinta); } }
 @utility btn-naranja { @apply btn bg-naranja text-tinta hover:bg-blanco; &:focus-visible { outline-color: var(--color-naranja); } }
+/* Compact filled button for the sticky header. */
+@utility btn-chico { @apply btn-tinta; min-height: 2.75rem; padding: 0.5rem 0.875rem; font-size: 1rem; }
 @utility btn-borde { @apply btn border-2 border-current bg-transparent hover:bg-tinta hover:border-tinta hover:text-blanco; }
 @utility link { @apply underline decoration-2 underline-offset-[0.2em]; }
 
@@ -69,3 +74,13 @@
   :nth-child(2) > [data-linea] { animation-delay: 80ms; }
 }
 .js [data-wa-flotante] { visibility: hidden; }
+
+/* Menu panel (Cabecera.astro): slides in from the right, like a poster being slapped on. Page stays put while it is open. */
+html:has(.menu[open]) { overflow: hidden; }
+.menu { margin-right: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .menu, .menu::backdrop { transition: translate 200ms var(--ease-out-fuerte), opacity 200ms var(--ease-out-fuerte), overlay 200ms allow-discrete, display 200ms allow-discrete; }
+  .menu:not([open]) { translate: 2rem 0; opacity: 0; }
+  .menu:not([open])::backdrop { opacity: 0; }
+  @starting-style { .menu[open] { translate: 2rem 0; opacity: 0; } .menu[open]::backdrop { opacity: 0; } }
+}

@@ -46,7 +46,6 @@ export default config({
         }),
         asesoramientoTitulo: fields.text({ label: 'Asesoramientos: título', defaultValue: 'Asesoramiento personalizado' }),
         asesoramientoTexto: fields.text({ label: 'Asesoramientos: descripción', multiline: true }),
-        asesoramientoPrecio: fields.text({ label: 'Asesoramientos: precio', defaultValue: 'Consultar' }),
       },
     }),
     horarios: singleton({
@@ -82,7 +81,6 @@ export default config({
       path: 'src/content/contacto',
       schema: {
         whatsapp: fields.text({ label: 'WhatsApp (solo números, con 549)', validation: { pattern: { regex: /^\d{10,15}$/, message: 'Solo números, ej.: 5493764690178' } } }),
-        whatsappVisible: fields.text({ label: 'WhatsApp como se lee', defaultValue: '+54 9 3764 69-0178' }),
         instagram: fields.url({ label: 'Instagram' }),
         instagramUsuario: fields.text({ label: 'Usuario de Instagram' }),
         seguidores: fields.text({ label: 'Seguidores en Instagram (opcional)', description: 'Ej.: 4.200+. Se muestra como prueba social.' }),
@@ -106,7 +104,7 @@ export default config({
         horarios: fields.array(
           fields.object({
             dias: fields.text({ label: 'Días', description: 'Ej.: Lunes, miércoles y viernes' }),
-            hora: fields.text({ label: 'Horario', description: 'Ej.: 9 a 10 h' }),
+            hora: fields.text({ label: 'Horario', description: 'Ej.: 9 a 10 hs' }),
             precio: fields.integer({ label: 'Precio por mes (opcional, en pesos)', validation: { min: 0 } }),
           }),
           { label: 'Días, horarios y precios', itemLabel: (p) => `${p.fields.dias.value} ${p.fields.hora.value}` },

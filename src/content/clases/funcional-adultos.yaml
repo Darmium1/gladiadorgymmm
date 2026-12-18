@@ -3,10 +3,10 @@ profe: Profe Lucero
 edades: ''
 horarios:
   - dias: Martes y jueves
-    hora: 9 a 10 h
+    hora: 9 a 10 hs
     precio: 30000
   - dias: Lunes, miércoles y viernes
-    hora: 9 a 10 h
+    hora: 9 a 10 hs
     precio: 35000
 descripcion: ''
 whatsapp: '5493764106447'

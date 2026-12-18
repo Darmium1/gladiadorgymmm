@@ -2,7 +2,7 @@
 import Icono from './Icono.astro';
 import { waLink, WA_TEXTO } from '../lib/content';
 ---
-<a href={waLink(Astro.props.numero, WA_TEXTO)} target="_blank" rel="noopener" aria-label="Escribinos por WhatsApp" data-cta data-wa-flotante
+<a href={waLink(Astro.props.numero, WA_TEXTO)} target="_blank" rel="noopener" aria-label="Consultanos por WhatsApp" data-cta data-wa-flotante
   class="fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[calc(1rem+env(safe-area-inset-bottom))] z-50 grid size-15 place-items-center rounded-full bg-tinta text-blanco ring-2 ring-blanco focus-visible:ring-4 focus-visible:outline-tinta sm:right-[max(1.5rem,env(safe-area-inset-right))] sm:bottom-[calc(1.5rem+env(safe-area-inset-bottom))]">
   <Icono nombre="whatsapp" class="size-8" />
 </a>
